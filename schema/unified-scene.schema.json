@@ -1,0 +1,439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scene-designer.local/schema/unified-scene.schema.json",
+  "title": "Unified Scene",
+  "description": "Portable v0.1 schema for Scene Designer scenes containing tone and dialogue events.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "sceneId",
+    "title",
+    "timeline",
+    "events"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "scene-designer.unified-scene.v0_1"
+    },
+    "sceneId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "timeline": {
+      "$ref": "#/$defs/timeline"
+    },
+    "playbackContext": {
+      "type": "object",
+      "description": "Explicit context only. No hidden or inferred state.",
+      "additionalProperties": {
+        "$ref": "#/$defs/jsonValue"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/sceneEvent"
+      }
+    }
+  },
+  "$defs": {
+    "timeline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeUnit"
+      ],
+      "properties": {
+        "timeUnit": {
+          "type": "string",
+          "enum": [
+            "beat"
+          ]
+        },
+        "startBeat": {
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "sceneEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/toneEvent"
+        },
+        {
+          "$ref": "#/$defs/dialogueEvent"
+        }
+      ]
+    },
+    "eventBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "startBeat"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string"
+        },
+        "startBeat": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "durationBeats": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        },
+        "lane": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "toneEvent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/eventBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "tone"
+          ],
+          "properties": {
+            "type": {
+              "const": "tone"
+            },
+            "tone": {
+              "$ref": "#/$defs/tonePayload"
+            }
+          }
+        }
+      ]
+    },
+    "tonePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "intensity"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "target": {
+          "type": "string"
+        },
+        "accumulationMode": {
+          "type": "string",
+          "enum": [
+            "add",
+            "replace",
+            "max"
+          ],
+          "default": "add"
+        }
+      }
+    },
+    "dialogueEvent": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/eventBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "dialogue"
+          ],
+          "properties": {
+            "type": {
+              "const": "dialogue"
+            },
+            "dialogue": {
+              "$ref": "#/$defs/dialoguePayload"
+            }
+          }
+        }
+      ]
+    },
+    "dialoguePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "scenarioKey",
+        "speaker",
+        "selector",
+        "variants"
+      ],
+      "properties": {
+        "contractVersion": {
+          "const": "dialogue-event.v0_1"
+        },
+        "scenarioKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "speaker": {
+          "type": "string",
+          "minLength": 1
+        },
+        "listener": {
+          "type": "string",
+          "minLength": 1
+        },
+        "prompt": {
+          "type": "string"
+        },
+        "selector": {
+          "$ref": "#/$defs/dialogueSelector"
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/dialogueVariant"
+          }
+        },
+        "resolved": {
+          "$ref": "#/$defs/resolvedDialogueOutcome"
+        }
+      }
+    },
+    "dialogueSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "variantId"
+      ],
+      "properties": {
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "fixed"
+          ]
+        },
+        "variantId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "dialogueVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "interpretation",
+        "stateDelta",
+        "cueOutputs"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phrasingNotes": {
+          "type": "string"
+        },
+        "interpretation": {
+          "$ref": "#/$defs/interpretation"
+        },
+        "stateDelta": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stateDeltaOperation"
+          }
+        },
+        "cueOutputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cueOutput"
+          }
+        }
+      }
+    },
+    "resolvedDialogueOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selectedVariant",
+        "resolvedText",
+        "interpretation",
+        "stateDelta",
+        "cueOutputs"
+      ],
+      "properties": {
+        "selectedVariant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resolvedText": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interpretation": {
+          "$ref": "#/$defs/interpretation"
+        },
+        "stateDelta": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stateDeltaOperation"
+          }
+        },
+        "cueOutputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cueOutput"
+          }
+        }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "stance",
+        "intensity",
+        "notes"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stance": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intensity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "stateDeltaOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path",
+        "value"
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "enum": [
+            "set",
+            "increment",
+            "append"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "#/$defs/jsonValue"
+        }
+      }
+    },
+    "cueOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "channel",
+        "cue"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "$ref": "#/$defs/jsonValue"
+        }
+      }
+    },
+    "jsonValue": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/jsonValue"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/jsonValue"
+          }
+        }
+      ]
+    }
+  }
+}
