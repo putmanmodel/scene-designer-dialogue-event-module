@@ -154,8 +154,8 @@ This repository is the preliminary core build for a larger scene authoring tool 
 The current focus is the deterministic foundation: scene schema, dialogue event resolution, validation, JSON portability, and comparison output. It is not presented as a finished end-user product.
 
 Created by Stephen A. Putman  
-Contact: putmanmodel@pm.me
-GitHub: @putmanmodel
+Contact: putmanmodel@pm.me  
+GitHub: @putmanmodel  
 
 ## License
 
