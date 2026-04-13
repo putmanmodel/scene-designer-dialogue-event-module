@@ -146,3 +146,19 @@ v0.1 is intentionally narrow:
 - `src/io/` JSON validation and import/export
 - `src/compare/` compact comparison output
 - `test/` focused tests
+
+## Notes
+
+This repository is the preliminary core build for a larger scene authoring tool in progress.
+
+The current focus is the deterministic foundation: scene schema, dialogue event resolution, validation, JSON portability, and comparison output. It is not presented as a finished end-user product.
+
+Created by Stephen A. Putman  
+Contact: putmanmodel@pm.me
+GitHub: @putmanmodel
+
+## License
+
+This project is licensed under the Creative Commons Attribution-NonCommercial 4.0 International license.
+
+See the [LICENSE](./LICENSE) file for the full text.
